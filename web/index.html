@@ -1,0 +1,339 @@
+<!-- Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Dev & SEO Expert, SEM Specialist, DevOps — github.com/sufarwee -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>whoknocks — Local View-Only Network Viewer</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --fg: #14181f;
+    --muted: #5a6472;
+    --border: #dfe3ea;
+    --accent: #1d4ed8;
+    --out-bg: #dbeafe;
+    --out-fg: #1e40af;
+    --in-bg: #dcfce7;
+    --in-fg: #166534;
+    --listen-bg: #f1f5f9;
+    --listen-fg: #475569;
+    --row-hover: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1318;
+      --card: #171c23;
+      --fg: #e6ebf2;
+      --muted: #9aa4b2;
+      --border: #2a323d;
+      --accent: #60a5fa;
+      --out-bg: #1e3a5f;
+      --out-fg: #93c5fd;
+      --in-bg: #14432a;
+      --in-fg: #86efac;
+      --listen-bg: #232a34;
+      --listen-fg: #cbd5e1;
+      --row-hover: #1e252e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  input[type="search"] {
+    flex: 1 1 260px;
+    padding: 8px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    font-size: 0.92rem;
+  }
+  .meta { font-size: 0.82rem; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.app-row { cursor: pointer; }
+  tr.app-row:hover { background: var(--row-hover); }
+  tr.detail-row td { background: var(--bg); padding: 10px 14px; }
+  .pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .pill-out { background: var(--out-bg); color: var(--out-fg); }
+  .pill-in { background: var(--in-bg); color: var(--in-fg); }
+  .pill-listen { background: var(--listen-bg); color: var(--listen-fg); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.82rem; }
+  .detail-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+  .limits {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .limits strong { color: var(--fg); }
+  .limits ul { margin: 6px 0 0 18px; padding: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>whoknocks</h1>
+      <div class="meta">View-only network viewer &middot; 100% local (127.0.0.1) &middot; never blocks or modifies anything</div>
+    </div>
+    <span class="badge" id="status">Loading...</span>
+  </header>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Filter by app, host, IP, or PID..." aria-label="Filter connections">
+    <span class="meta" id="summary"></span>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>App</th>
+          <th><span class="pill pill-out">Out -&gt;</span>Top remote hosts</th>
+          <th><span class="pill pill-in">In &lt;-</span>Inbound</th>
+          <th class="num">Conns</th>
+          <th class="num">Bytes in/out</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <section class="limits" aria-label="Known limitations">
+    <strong>View-only &amp; Known Limits:</strong>
+    <ul>
+      <li>Polling misses short-lived connections.</li>
+      <li>Remote hostnames are often CDN/cloud names; the app name is the reliable part.</li>
+      <li>Connections dropped by the firewall are not visible.</li>
+      <li>Windows has no per-process byte counts without admin (shown as n/a).</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const expanded = new Set();
+let lastData = null;
+
+function fmtBytes(n) {
+  if (n === null || n === undefined) return null;
+  const units = ["B", "K", "M", "G", "T"];
+  let v = Math.max(0, Number(n));
+  for (let i = 0; i < units.length; i++) {
+    if (v < 1024 || i === units.length - 1) {
+      return i === 0 ? Math.round(v) + "B" : v.toFixed(1) + units[i];
+    }
+    v /= 1024;
+  }
+}
+
+function fmtBytesPair(bi, bo) {
+  if (bi === null && bo === null) return "n/a";
+  return (fmtBytes(bi) || "0B") + " / " + (fmtBytes(bo) || "0B");
+}
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function render(data) {
+  const tbody = document.getElementById("tbody");
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  tbody.textContent = "";
+
+  const apps = (data.apps || []).filter((a) => {
+    if (!q) return true;
+    if (a.app.toLowerCase().includes(q)) return true;
+    if ((a.pids || []).some((p) => String(p).includes(q))) return true;
+    return (a.connections || []).some((c) =>
+      (c.host || "").toLowerCase().includes(q) ||
+      (c.remote || "").toLowerCase().includes(q) ||
+      (c.local || "").toLowerCase().includes(q)
+    );
+  });
+
+  document.getElementById("summary").textContent =
+    apps.length + " apps · click a row to expand connections";
+  document.getElementById("status").textContent =
+    "VIEW-ONLY · " + data.os + " · " + new Date(data.ts).toLocaleTimeString();
+
+  if (apps.length === 0) {
+    const tr = el("tr");
+    const td = el("td", "meta", "No matching active connections.");
+    td.colSpan = 5;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  for (const app of apps) {
+    const isOpen = expanded.has(app.app);
+    const tr = el("tr", "app-row");
+    tr.tabIndex = 0;
+    tr.setAttribute("aria-expanded", String(isOpen));
+
+    const toggle = () => {
+      if (expanded.has(app.app)) expanded.delete(app.app);
+      else expanded.add(app.app);
+      render(lastData);
+    };
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    const tdApp = el("td");
+    tdApp.appendChild(el("strong", "", app.app));
+    tdApp.appendChild(el("div", "meta mono", "PID " + (app.pids || []).join(", ")));
+
+    let outTxt = "-";
+    if (app.out_hosts && app.out_hosts.length) {
+      outTxt = app.out_hosts.join(", ");
+      const extra = app.out_unique - app.out_hosts.length;
+      if (extra > 0) outTxt += " (+" + extra + ")";
+    }
+    const tdOut = el("td", "mono", outTxt);
+
+    let inTxt = "-";
+    if (app.in_count > 0) {
+      inTxt = app.in_top_host ? app.in_count + " (" + app.in_top_host + ")" : String(app.in_count);
+    }
+    const tdIn = el("td", "mono", inTxt);
+    const tdConns = el("td", "num mono", String(app.conns));
+    const tdBytes = el("td", "num mono", fmtBytesPair(app.bytes_in, app.bytes_out));
+
+    tr.append(tdApp, tdOut, tdIn, tdConns, tdBytes);
+    tbody.appendChild(tr);
+
+    if (isOpen) {
+      const dtr = el("tr", "detail-row");
+      const dtd = el("td");
+      dtd.colSpan = 5;
+      const ul = el("ul", "detail-list");
+      for (const c of (app.connections || [])) {
+        const li = el("li", "mono");
+        const isOut = c.direction === "out";
+        li.appendChild(el("span", "pill " + (isOut ? "pill-out" : "pill-in"), isOut ? "Out ->" : "In <-"));
+        const hostNote = c.host && !c.remote.includes(c.host) ? " (" + c.host + ")" : "";
+        li.appendChild(document.createTextNode("PID " + c.pid + " · " + c.local + " -> " + c.remote + hostNote));
+        ul.appendChild(li);
+      }
+      for (const l of (app.listeners || [])) {
+        const li = el("li", "mono");
+        li.appendChild(el("span", "pill pill-listen", "LISTEN"));
+        li.appendChild(document.createTextNode(l));
+        ul.appendChild(li);
+      }
+      dtd.appendChild(ul);
+      dtr.appendChild(dtd);
+      tbody.appendChild(dtr);
+    }
+  }
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    lastData = await res.json();
+    render(lastData);
+  } catch (err) {
+    document.getElementById("status").textContent = "Disconnected (" + err.message + ")";
+  }
+}
+
+document.getElementById("search").addEventListener("input", () => {
+  if (lastData) render(lastData);
+});
+
+let fallbackTimer = null;
+function startPolling() {
+  if (fallbackTimer !== null) return;
+  poll();
+  fallbackTimer = setInterval(poll, 2000);
+}
+
+if (typeof EventSource !== "undefined") {
+  const es = new EventSource("/events");
+  es.onmessage = (ev) => {
+    try {
+      lastData = JSON.parse(ev.data);
+      render(lastData);
+    } catch (_) {}
+  };
+  es.onerror = () => {
+    es.close();
+    startPolling();
+  };
+} else {
+  startPolling();
+}
+</script>
+</body>
+</html>

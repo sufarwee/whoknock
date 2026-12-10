@@ -1,0 +1,8 @@
+whoknocks
+whoknocks.exe
+.DS_Store
+.impeccable/
+__pycache__/
+*.pyc
+dist/
+coverage.out
