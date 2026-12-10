@@ -1,4 +1,4 @@
-# Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+# Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
 """Unit tests for whoknocks.py using saved OS command samples (no live Windows needed)."""
 
 from datetime import datetime, timedelta, timezone

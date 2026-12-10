@@ -1,4 +1,4 @@
-# Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+# Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
 """whoknocks: view-only, 100% local network connection viewer for macOS and Windows."""
 
 from __future__ import annotations

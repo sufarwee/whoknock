@@ -1,4 +1,4 @@
-// Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Dev & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+// Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
 
 package main
 

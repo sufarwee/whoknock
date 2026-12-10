@@ -84,4 +84,4 @@ python3 -m unittest -v test_whoknocks.py
 ## License & Author
 
 - **License:** [MIT](LICENSE)
-- **Author:** Sufarwee Dunyamat (**SufarweeDeDev**) — FullStack Dev & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+- **Author:** Sufarwee Dunyamat (**SufarweeDeDev**) — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
