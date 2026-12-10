@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -190,13 +191,29 @@ func ParseNettop(text string) map[int][2]int64 {
 // ReadMacOS reads active TCP sockets and per-PID byte counts on macOS without sudo.
 func ReadMacOS() []Record {
 	// shortcut: polls lsof/nettop subprocesses and uses cumulative per-PID bytes, upgrade to native Darwin libproc/NStat APIs for per-connection deltas
-	lsofOut, _, err := runCmd(8*time.Second, "lsof", "-nP", "-i", "+c", "0")
-	if err != nil {
+	var (
+		lsofOut   string
+		lsofErr   error
+		nettopOut string
+		nettopErr error
+		wg        sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		lsofOut, _, lsofErr = runCmd(8*time.Second, "lsof", "-nP", "-i", "+c", "0")
+	}()
+	go func() {
+		defer wg.Done()
+		nettopOut, _, nettopErr = runCmd(8*time.Second, "nettop", "-P", "-L", "1", "-x")
+	}()
+	wg.Wait()
+
+	if lsofErr != nil {
 		return []Record{}
 	}
 	records := ParseLsof(lsofOut)
 
-	nettopOut, _, nettopErr := runCmd(8*time.Second, "nettop", "-P", "-L", "1", "-x")
 	if nettopErr == nil {
 		if pidBytes := ParseNettop(nettopOut); pidBytes != nil {
 			for i := range records {
