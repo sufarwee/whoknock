@@ -459,7 +459,7 @@ func ReadConnections() []Record {
 	case "windows":
 		return ReadWindows()
 	default:
-		fmt.Fprintf(os.Stderr, "whoknocks: unsupported OS '%s' (supports macOS and Windows).\n", runtime.GOOS)
+		fmt.Fprintf(os.Stderr, "whoknock: unsupported OS '%s' (supports macOS and Windows).\n", runtime.GOOS)
 		return []Record{}
 	}
 }

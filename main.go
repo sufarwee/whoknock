@@ -14,7 +14,7 @@ import (
 
 func printUsage(fs *flag.FlagSet, defaultLog string) {
 	out := fs.Output()
-	fmt.Fprintln(out, "usage: whoknocks [--detail APP] [--watch] [--web] [--no-open] [--no-dns] [--log] [--since DURATION] [--log-file PATH]")
+	fmt.Fprintln(out, "usage: whoknock [--detail APP] [--watch] [--web] [--no-open] [--no-dns] [--log] [--since DURATION] [--log-file PATH]")
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "View-only local network connection viewer for macOS and Windows.")
 	fmt.Fprintln(out)
@@ -38,7 +38,7 @@ func printUsage(fs *flag.FlagSet, defaultLog string) {
 
 func run(args []string) int {
 	defaultLog := DefaultLogPath()
-	fs := flag.NewFlagSet("whoknocks", flag.ContinueOnError)
+	fs := flag.NewFlagSet("whoknock", flag.ContinueOnError)
 	fs.SetOutput(os.Stdout)
 
 	detailApp := fs.String("detail", "", "List every connection for matching app name.")
@@ -117,7 +117,7 @@ func run(args []string) int {
 	for {
 		out := renderOnce()
 		ts := time.Now().Format("2006-01-02 15:04:05")
-		fmt.Printf("\033[H\033[Jwhoknocks · %s · view-only (Ctrl+C to stop)\n\n%s\n", ts, out)
+		fmt.Printf("\033[H\033[Jwhoknock · %s · view-only (Ctrl+C to stop)\n\n%s\n", ts, out)
 
 		select {
 		case <-ctx.Done():

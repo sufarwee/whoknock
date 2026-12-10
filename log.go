@@ -17,13 +17,13 @@ import (
 
 var durationRe = regexp.MustCompile(`(?i)^\s*(\d+)\s*([smhd])\s*$`)
 
-// DefaultLogPath returns ~/.whoknocks/log.jsonl.
+// DefaultLogPath returns ~/.whoknock/log.jsonl.
 func DefaultLogPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
-		return filepath.Join(".whoknocks", "log.jsonl")
+		return filepath.Join(".whoknock", "log.jsonl")
 	}
-	return filepath.Join(home, ".whoknocks", "log.jsonl")
+	return filepath.Join(home, ".whoknock", "log.jsonl")
 }
 
 // ExpandHome expands a leading ~/ to the user's home directory.

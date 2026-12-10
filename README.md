@@ -1,4 +1,4 @@
-# whoknocks
+# whoknock
 
 View-only, 100% local network connection viewer for **macOS** and **Windows** (Go stdlib single binary, no admin/sudo required).
 
@@ -8,7 +8,7 @@ Shows which apps connect **Out ->** to which remote hosts, and which remote host
 
 ```bash
 # Build native binary
-go build -o whoknocks .
+go build -o whoknock .
 
 # Or run directly without building
 go run .
@@ -18,39 +18,39 @@ go run .
 
 ```bash
 # macOS (Apple Silicon / Intel)
-GOOS=darwin GOARCH=arm64 go build -o whoknocks-darwin-arm64 .
-GOOS=darwin GOARCH=amd64 go build -o whoknocks-darwin-amd64 .
+GOOS=darwin GOARCH=arm64 go build -o whoknock-darwin-arm64 .
+GOOS=darwin GOARCH=amd64 go build -o whoknock-darwin-amd64 .
 
 # Windows (x86_64)
-GOOS=windows GOARCH=amd64 go build -o whoknocks-windows-amd64.exe .
+GOOS=windows GOARCH=amd64 go build -o whoknock-windows-amd64.exe .
 ```
 
 ## Usage
 
 ```bash
 # Default CLI summary table (one row per app)
-./whoknocks
+./whoknock
 
 # List every connection (Out / In / LISTEN) for an app
-./whoknocks --detail rapportd
+./whoknock --detail rapportd
 
 # Refresh CLI table every 2 seconds (Ctrl+C to stop)
-./whoknocks --watch
+./whoknock --watch
 
 # Start local 127.0.0.1 web viewer (live SSE + /api fallback)
-./whoknocks --web
+./whoknock --web
 
 # Start web viewer without auto-opening browser
-./whoknocks --web --no-open
+./whoknock --web --no-open
 
 # Skip reverse DNS lookups
-./whoknocks --no-dns
+./whoknock --no-dns
 
-# Log snapshots to ~/.whoknocks/log.jsonl (e.g., leave running overnight)
-./whoknocks --watch --log
+# Log snapshots to ~/.whoknock/log.jsonl (e.g., leave running overnight)
+./whoknock --watch --log
 
 # Summarize what connected in the last 24 hours
-./whoknocks --since 24h
+./whoknock --since 24h
 ```
 
 ## Data Sources (No Admin/Sudo)
@@ -76,10 +76,10 @@ GOOS=windows GOARCH=amd64 go build -o whoknocks-windows-amd64.exe .
 go test -v -race ./...
 
 # Phase 1 Python prototype tests
-python3 -m unittest -v test_whoknocks.py
+python3 -m unittest -v test_whoknock.py
 ```
 
-*(Phase 1 Python 3 prototype is preserved in `whoknocks.py` and `test_whoknocks.py`.)*
+*(Phase 1 Python 3 prototype is preserved in `whoknock.py` and `test_whoknock.py`.)*
 
 ## License & Author
 

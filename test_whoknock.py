@@ -1,5 +1,5 @@
 # Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
-"""Unit tests for whoknocks.py using saved OS command samples (no live Windows needed)."""
+"""Unit tests for whoknock.py using saved OS command samples (no live Windows needed)."""
 
 from datetime import datetime, timedelta, timezone
 import json
@@ -11,7 +11,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-import whoknocks as wk
+import whoknock as wk
 
 
 SAMPLE_LSOF = """COMMAND     PID     USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME

@@ -1,8 +1,8 @@
 <!-- Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee -->
 
-# whoknocks — Session Handoff
+# whoknock — Session Handoff
 
-**Project:** `whoknocks` — small, view-only, 100% local network connection viewer for **macOS** and **Windows** (shows which apps connect **Out ->** to what, and which remote hosts connect **In <-** to which app, without admin/sudo).  
+**Project:** `whoknock` — small, view-only, 100% local network connection viewer for **macOS** and **Windows** (shows which apps connect **Out ->** to what, and which remote hosts connect **In <-** to which app, without admin/sudo).  
 **Motivation:** Identify non-obvious background network activity (e.g., Adobe Photoshop / helper daemons overnight or during macOS Dark Wake).
 
 ---
@@ -26,12 +26,12 @@
 
 ## 2. Current State — Phase 1 Complete (Python 3 Prototype)
 
-Workspace: `/Users/sufarwee/whonock`
+Workspace: `/Users/sufarwee/whoknock`
 
 | File | Purpose |
 | --- | --- |
-| `whoknocks.py` | Single-file stdlib-only Python 3 prototype (macOS + Windows readers, rDNS cache, CLI table, `--detail`, `--watch`, `--web`, `--log`, `--since`) |
-| `test_whoknocks.py` | 9 `unittest` cases using saved sample outputs (`lsof`, `nettop`, `Get-NetTCPConnection`, `netstat -ano`, `tasklist`) |
+| `whoknock.py` | Single-file stdlib-only Python 3 prototype (macOS + Windows readers, rDNS cache, CLI table, `--detail`, `--watch`, `--web`, `--log`, `--since`) |
+| `test_whoknock.py` | 9 `unittest` cases using saved sample outputs (`lsof`, `nettop`, `Get-NetTCPConnection`, `netstat -ano`, `tasklist`) |
 | `README.md` | Usage examples, OS data sources, limits, test command |
 | `HANDOFF.md` | This session handoff document for starting Phase 2 (Go) |
 
@@ -41,17 +41,17 @@ Workspace: `/Users/sufarwee/whonock`
 - `--watch`: refreshes CLI table every 2s (Ctrl+C to stop).
 - `--web` / `--no-open`: starts `127.0.0.1` HTTP server on a free port and opens browser (unless `--no-open`).
 - `--no-dns`: skips reverse DNS lookups.
-- `--log`: appends JSONL snapshots to `~/.whoknocks/log.jsonl` (overridable via `--log-file PATH`).
-- `--since DURATION`: summarizes `~/.whoknocks/log.jsonl` over e.g. `24h`, `30m`, `7d` (works with `--detail APP`).
+- `--log`: appends JSONL snapshots to `~/.whoknock/log.jsonl` (overridable via `--log-file PATH`).
+- `--since DURATION`: summarizes `~/.whoknock/log.jsonl` over e.g. `24h`, `30m`, `7d` (works with `--detail APP`).
 
 ### Verification Status (Tested on macOS Darwin 27.2.0 ARM64, Python 3.15.2)
 - **Verified:**
-  - `python3 -m unittest -v test_whoknocks.py` -> **9/9 (`OK`)** (run outside sandbox for localhost HTTP test).
-  - `python3 whoknocks.py --help` -> prints options and all 4 limits.
-  - `python3 whoknocks.py` -> real macOS CLI table with `lsof` + `nettop` byte counts and IPv4/IPv6 connections.
-  - `python3 whoknocks.py --detail rapportd` -> real `In <-` and `LISTEN` sockets.
-  - `python3 whoknocks.py --log --log-file /tmp/whoknocks_demo.jsonl` + `--since 24h` -> verified.
-  - `python3 whoknocks.py --web --no-open` -> verified `GET /` (200 HTML, 9502 bytes) and `GET /api` (200 JSON, `view_only: true`, `os: Darwin`, `apps_count: 11`).
+  - `python3 -m unittest -v test_whoknock.py` -> **9/9 (`OK`)** (run outside sandbox for localhost HTTP test).
+  - `python3 whoknock.py --help` -> prints options and all 4 limits.
+  - `python3 whoknock.py` -> real macOS CLI table with `lsof` + `nettop` byte counts and IPv4/IPv6 connections.
+  - `python3 whoknock.py --detail rapportd` -> real `In <-` and `LISTEN` sockets.
+  - `python3 whoknock.py --log --log-file /tmp/whoknock_demo.jsonl` + `--since 24h` -> verified.
+  - `python3 whoknock.py --web --no-open` -> verified `GET /` (200 HTML, 9502 bytes) and `GET /api` (200 JSON, `view_only: true`, `os: Darwin`, `apps_count: 11`).
 - **NOT Verified:**
   - **Windows reader (`read_windows`) was NOT run** (no Windows machine available; only `parse_ps_net_tcp`, `parse_netstat`, and `parse_tasklist` were unit-tested with saved samples).
   - Interactive `--watch` loop, automatic browser opening (`webbrowser.open`), and overnight macOS Dark Wake / sleep behavior were not live-tested.
@@ -81,7 +81,7 @@ Workspace: `/Users/sufarwee/whonock`
    - Run rDNS concurrently with a strict `1s` batch/lookup timeout so hung DNS never stalls `--watch` or `/api`.
    - Flush stdout immediately when printing the `--web` URL so piped/background launchers don't block.
 
-### Shortcuts Currently Marked in `whoknocks.py`
+### Shortcuts Currently Marked in `whoknock.py`
 1. `classify_directions`: classifies inbound only when local port matches a `LISTEN` port of the same PID -> upgrade to socket-level direction tracking in Phase 2.
 2. `read_macos`: polls `lsof`/`nettop` subprocesses and uses cumulative per-PID bytes -> upgrade to native OS APIs / per-connection deltas in Phase 2.
 3. `ReverseDNS`: unbounded in-memory rDNS cache without TTL -> upgrade to async TTL cache in Go.
@@ -93,7 +93,7 @@ Workspace: `/Users/sufarwee/whonock`
 ## 4. macOS Sleep / Dark Wake Note
 
 - On Apple Silicon Macs, **Dark Wake** periodically wakes the CPU with the screen off for background network tasks (`apsd`, `cloudd`, `mDNSResponder`, and `LaunchAgent`/`LaunchDaemon` helpers like Adobe background agents).
-- `whoknocks --watch --log` can catch connections during Dark Wake if the process is scheduled, though brief wakes (<2s) may be missed.
+- `whoknock --watch --log` can catch connections during Dark Wake if the process is scheduled, though brief wakes (<2s) may be missed.
 - Useful macOS companion check for overnight wake events:
   ```bash
   pmset -g log | grep -iE "DarkWake|Sleep  |Wake  " | tail -n 30
@@ -103,5 +103,5 @@ Workspace: `/Users/sufarwee/whonock`
 
 ## 5. Phase 2 (Go Port) — Complete
 
-- Go stdlib-only single binary (`go.mod`, `main.go`, `types.go`, `reader.go`, `rdns.go`, `render.go`, `log.go`, `web.go`, `web/index.html`, `whoknocks_test.go`), cross-compilable for `darwin/arm64`, `darwin/amd64`, and `windows/amd64`.
+- Go stdlib-only single binary (`go.mod`, `main.go`, `types.go`, `reader.go`, `rdns.go`, `render.go`, `log.go`, `web.go`, `web/index.html`, `whoknock_test.go`), cross-compilable for `darwin/arm64`, `darwin/amd64`, and `windows/amd64`.
 - Includes TTL-cached concurrent reverse DNS, `go:embed` web UI with SSE (`/events`) + `/api` polling fallback, all CLI flags (`--detail`, `--watch`, `--web`, `--no-open`, `--no-dns`, `--log`, `--since`, `--log-file`), and MIT `LICENSE`.

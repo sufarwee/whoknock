@@ -151,7 +151,7 @@ func RunWeb(ctx context.Context, resolver *ReverseDNS, openBrowser bool, logPath
 	if err != nil {
 		return err
 	}
-	fmt.Printf("whoknocks web viewer (view-only, local only): %s\n", url)
+	fmt.Printf("whoknock web viewer (view-only, local only): %s\n", url)
 	fmt.Println("Press Ctrl+C to stop.")
 	if openBrowser {
 		openBrowserURL(url)

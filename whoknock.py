@@ -1,5 +1,5 @@
 # Sufarwee Dunyamat AKA SufarweeDeDev — FullStack Developer & SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
-"""whoknocks: view-only, 100% local network connection viewer for macOS and Windows."""
+"""whoknock: view-only, 100% local network connection viewer for macOS and Windows."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ LIMITS = (
     "Windows has no per-process byte counts without admin (shown as n/a).",
 )
 
-DEFAULT_LOG_PATH = Path.home() / ".whoknocks" / "log.jsonl"
+DEFAULT_LOG_PATH = Path.home() / ".whoknock" / "log.jsonl"
 _LSOF_HEX_RE = re.compile(r"\\x([0-9a-fA-F]{2})")
 _DURATION_RE = re.compile(r"^\s*(\d+)\s*([smhd])\s*$", re.IGNORECASE)
 
@@ -403,7 +403,7 @@ def read_connections() -> list[dict]:
         return read_macos()
     if sys_name == "Windows":
         return read_windows()
-    print(f"whoknocks: unsupported OS '{sys_name}' (supports macOS and Windows).", file=sys.stderr)
+    print(f"whoknock: unsupported OS '{sys_name}' (supports macOS and Windows).", file=sys.stderr)
     return []
 
 
@@ -801,7 +801,7 @@ WEB_HTML = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>whoknocks — Local View-Only Network Viewer</title>
+<title>whoknock — Local View-Only Network Viewer</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -930,7 +930,7 @@ WEB_HTML = """<!doctype html>
 <div class="wrap">
   <header>
     <div>
-      <h1>whoknocks</h1>
+      <h1>whoknock</h1>
       <div class="meta">View-only network viewer &middot; 100% local (127.0.0.1) &middot; never blocks or modifies anything</div>
     </div>
     <span class="badge" id="status">Loading...</span>
@@ -1195,7 +1195,7 @@ def run_web(
     server = make_web_server(resolver, log_path=log_path)
     port = server.server_address[1]
     url = f"http://127.0.0.1:{port}/"
-    print(f"whoknocks web viewer (view-only, local only): {url}", flush=True)
+    print(f"whoknock web viewer (view-only, local only): {url}", flush=True)
     print("Press Ctrl+C to stop.", flush=True)
     if open_browser:
         webbrowser.open(url)
@@ -1212,7 +1212,7 @@ def build_parser() -> argparse.ArgumentParser:
     limits_text = "\n".join(f"  - {item}" for item in LIMITS)
     epilog = f"View-only & 100% local (never blocks, kills, or alters anything).\nLimits:\n{limits_text}"
     parser = argparse.ArgumentParser(
-        prog="whoknocks",
+        prog="whoknock",
         description="View-only local network connection viewer for macOS and Windows.",
         epilog=epilog,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1267,7 +1267,7 @@ def main(argv: list[str] | None = None) -> int:
             out = render_once()
             ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             sys.stdout.write("\033[H\033[J")
-            sys.stdout.write(f"whoknocks · {ts} · view-only (Ctrl+C to stop)\n\n{out}\n")
+            sys.stdout.write(f"whoknock · {ts} · view-only (Ctrl+C to stop)\n\n{out}\n")
             sys.stdout.flush()
             time.sleep(2.0)
     except KeyboardInterrupt:
